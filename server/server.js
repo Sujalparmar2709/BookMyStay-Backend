@@ -3,20 +3,36 @@ const cors = require("cors");
 const mongoose = require("mongoose");
 require("dotenv").config();
 const authRoutes = require("./routes/auth");
+const profileRoutes= require("./routes/profile");
+const listingRoutes = require("./routes/listing");
 
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 
-app.use(cors());
+app.use((err, req, res, next) => {
+    if (err && err.type === "entity.parse.failed") {
+        return res.status(400).json({
+            message: "Invalid JSON payload.",
+        });
+    }
+
+    return next(err);
+});
+
 
 app.get("/", (req, res) =>{
     res.send("API is running...");
 });
 
 app.use("/api/auth",authRoutes);
+app.use("/api/profile", profileRoutes);
+app.use("/api/listings", listingRoutes);
+ 
 
-mongoose.connect(process.env.MONGO_URI)
+mongoose
+    .connect(process.env.MONGO_URI)
     .then(() => console.log("Mongodb Connected"))
     .catch((err) => console.error(err));
 
